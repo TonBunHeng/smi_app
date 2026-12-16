@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="blue">#FF1565C0</color>
+    <color name="blue_10">#1A1565C0</color>
+    <color name="bg">#FFF4F6FB</color>
+    <color name="ink">#FF1E293B</color>
+    <color name="muted">#FF64748B</color>
+    <color name="line">#FFE2E8F0</color>
+    <color name="green">#FF2E7D32</color>
+    <color name="teal">#FF00897B</color>
+    <color name="orange">#FFE65100</color>
+    <color name="red">#FFC62828</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="white_70">#B3FFFFFF</color>
+    <color name="pill_green">#FFE8F5E9</color>
+    <color name="pill_red">#FFFDECEA</color>
+    <color name="pill_orange">#FFFFF3E0</color>
+    <color name="pill_blue">#FFE3F2FD</color>
+    <!-- avatar colours, picked from the name -->
+    <color name="avatar_1">#FF0B3A6F</color>
+    <color name="avatar_2">#FFF57C20</color>
+    <color name="avatar_3">#FF00897B</color>
+    <color name="avatar_4">#FF6A1B9A</color>
+    <color name="avatar_5">#FFC62828</color>
+    <color name="avatar_6">#FF1565C0</color>
+</resources>
