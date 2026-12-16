@@ -39,14 +39,14 @@ fun SupervisorHome(nav: NavHostController, user: UserDto) {
             val s = d.stats
             ListBody("v_home") {
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         StatTile("${s.students}", "និស្សិត", Blue, Modifier.weight(1f).testTag("stat_students")) { nav.tab("v_students") }
                         StatTile("${s.present_today}", "មកថ្ងៃនេះ", Green, Modifier.weight(1f)) { nav.navigate("attendance/0") }
                         StatTile("${s.reports_to_review}", "របាយការណ៍ត្រូវពិនិត្យ", Orange, Modifier.weight(1f).testTag("stat_reports")) { nav.tab("v_reviews") }
                     }
                 }
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         StatTile("${s.documents_to_review}", "ឯកសារត្រូវពិនិត្យ", Teal, Modifier.weight(1f)) { nav.navigate("documents/0") }
                         StatTile("${s.needing_attention}", "ត្រូវយកចិត្តទុកដាក់", Color(0xFFC62828), Modifier.weight(1f)) { nav.navigate("monitoring") }
                         StatTile("${s.evaluations_due}", "ត្រូវវាយតម្លៃ", Blue, Modifier.weight(1f)) { nav.navigate("monitoring") }
@@ -262,7 +262,7 @@ fun EvaluateScreen(placement: Int, onBack: () -> Unit) {
         Loaded(vm, pad) { d ->
             val scores = remember { mutableStateMapOf<Int, String>() }
             var notes by rememberSaveable { mutableStateOf("") }
-            Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 WhiteCard {
                     Text(d.placement.student?.name.orEmpty(), fontWeight = FontWeight.Bold, color = Ink)
                     Text(d.placement.program.title.orEmpty(), color = Muted)
@@ -306,7 +306,7 @@ fun MeetingEditor(onBack: () -> Unit) {
             var start by remember { mutableStateOf(9 to 0) }
             var end by remember { mutableStateOf<Pair<Int, Int>?>(10 to 0) }
             var pick by remember { mutableStateOf(0) }
-            Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (res.items.isEmpty()) { Text("គ្មាននិស្សិតកំពុងអនុវត្ត។", color = Orange); return@Column }
                 WhiteCard {
                     Text("និស្សិត", fontWeight = FontWeight.SemiBold)

@@ -2,6 +2,10 @@ package com.smartintern.student.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -40,10 +44,16 @@ fun LoginScreen(expired: Boolean, onRegister: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<AppException?>(null) }
 
-    Column(Modifier.fillMaxSize().background(Bg).verticalScroll(rememberScrollState()).imePadding().padding(24.dp),
+    DarkStatusBarIcons()
+    // Bars and keyboard padding go outside the scroll, so the content stays clear of the status bar and scrolls above the keyboard.
+    Column(Modifier.fillMaxSize().background(Bg).systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(40.dp))
-        Image(painterResource(R.drawable.app_logo), null, Modifier.size(88.dp))
+        // app_logo.png is a white rounded tile on a black square with no transparency: zoom past the black edge and
+        // clip to the tile's own rounded shape, so only the tile shows.
+        Box(Modifier.size(88.dp).clip(RoundedCornerShape(22)).border(1.dp, Line, RoundedCornerShape(22))) {
+            Image(painterResource(R.drawable.app_logo), null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.13f; scaleY = 1.13f })
+        }
         Spacer(Modifier.height(12.dp))
         Text("Internship Information System", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Ink)
         Text("ប្រព័ន្ធព័ត៌មានកម្មសិក្សា · និស្សិត និងអ្នកណែនាំ", color = Muted, fontSize = 13.sp)
@@ -96,7 +106,7 @@ fun RegisterScreen(onBack: () -> Unit) {
     var done by remember { mutableStateOf<String?>(null) }
 
     Page("ចុះឈ្មោះ · Register", onBack) { pad ->
-        Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).imePadding().padding(16.dp)) {
+        Column(Modifier.padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
             val f = error?.fieldErrors.orEmpty()
             if (done != null) {
                 WhiteCard {

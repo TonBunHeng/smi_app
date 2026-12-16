@@ -1,6 +1,16 @@
 package com.smartintern.student.ui
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
@@ -15,6 +25,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -43,6 +54,28 @@ private val supervisorTabs = listOf(
     Tab("messages", "សារ", "Messages", Icons.AutoMirrored.Filled.Chat),
     Tab("more", "ផ្សេងៗ", "More", Icons.Filled.Menu),
 )
+
+// Screen changes. The navigation library's default is a 700 ms cross-fade on every change, which made each tap feel slow:
+// a new screen slides in from the right with a fade (Back reverses it), and tabs switch with a short fade.
+private const val PUSH_MS = 220
+private const val TAB_MS = 150
+private fun <T> push() = tween<T>(PUSH_MS, easing = FastOutSlowInEasing)
+private val NavBackStackEntry.isTab get() = destination.route in tabRoutes
+private val tabRoutes = (studentTabs + supervisorTabs).map { it.route }.toSet()
+private val AnimatedContentTransitionScope<NavBackStackEntry>.tabSwitch get() = initialState.isTab && targetState.isTab
+
+val screenEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+    if (tabSwitch) fadeIn(tween(TAB_MS)) else slideInHorizontally(push()) { it / 5 } + fadeIn(push())
+}
+val screenExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+    fadeOut(tween(if (tabSwitch) TAB_MS else PUSH_MS / 2))
+}
+val screenPopEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+    fadeIn(tween(if (tabSwitch) TAB_MS else PUSH_MS / 2))
+}
+val screenPopExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+    if (tabSwitch) fadeOut(tween(TAB_MS)) else slideOutHorizontally(push()) { it / 5 } + fadeOut(push())
+}
 
 /** Moves to a bottom-bar tab, keeping one copy of each tab on the back stack. */
 fun NavHostController.tab(route: String) = navigate(route) {
@@ -75,7 +108,9 @@ fun MainNav(user: UserDto) {
     ) { pad ->
         val back: () -> Unit = { nav.popBackStack() }
         val id = navArgument("id") { type = NavType.IntType }
-        NavHost(nav, tabs.first().route, Modifier.padding(pad)) {
+        // consumeWindowInsets: the bottom bar already covers the system navigation bar, so screens inside must not pad for it again.
+        NavHost(nav, tabs.first().route, Modifier.padding(pad).consumeWindowInsets(pad),
+            enterTransition = screenEnter, exitTransition = screenExit, popEnterTransition = screenPopEnter, popExitTransition = screenPopExit) {
             // tabs
             composable("s_home") { StudentHome(nav, user) }
             composable("s_internship") { InternshipHub(nav) }

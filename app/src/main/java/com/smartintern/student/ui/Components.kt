@@ -1,6 +1,8 @@
 package com.smartintern.student.ui
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.widget.Toast
@@ -25,12 +27,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import com.smartintern.student.data.AppException
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -60,8 +64,23 @@ fun Page(title: String, onBack: (() -> Unit)?, actions: @Composable RowScope.() 
                     navigationIconContentColor = Color.White, actionIconContentColor = Color.White))
         },
         floatingActionButton = fab,
-        content = content,
-    )
+    ) { pad ->
+        // Marks the bars' space as used, so imePadding() inside a screen adds only the keyboard's height above it.
+        Box(Modifier.fillMaxSize().consumeWindowInsets(pad)) { content(pad) }
+    }
+}
+
+/** Dark status-bar icons while this screen is shown, for screens without the blue top bar (the app's default is white icons). */
+@Composable
+fun DarkStatusBarIcons() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        var c = view.context
+        while (c is ContextWrapper && c !is Activity) c = c.baseContext
+        val bars = (c as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
+        bars?.isAppearanceLightStatusBars = true
+        onDispose { bars?.isAppearanceLightStatusBars = false }
+    }
 }
 
 /** Loads [vm] and shows [content] with pull-to-refresh, or the error with a retry button. */
@@ -73,7 +92,7 @@ fun <T> Loaded(vm: DataViewModel<T>, padding: PaddingValues = PaddingValues(0.dp
         when (val s = vm.state) {
             UiState.Loading -> Box(Modifier.fillMaxSize().testTag("loading"), Alignment.Center) { CircularProgressIndicator(color = Blue) }
             is UiState.Err -> ErrorView(s.error) { vm.load() }
-            is UiState.Ok -> PullToRefreshBox(isRefreshing = false, onRefresh = { vm.load(silent = true) }, modifier = Modifier.fillMaxSize()) {
+            is UiState.Ok -> PullToRefreshBox(isRefreshing = vm.refreshing, onRefresh = { vm.pullRefresh() }, modifier = Modifier.fillMaxSize()) {
                 content(s.data)
             }
         }
@@ -117,8 +136,9 @@ fun WhiteCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, cont
     val colors = CardDefaults.cardColors(containerColor = Color.White)
     val shape = RoundedCornerShape(14.dp)
     val border = BorderStroke(1.dp, Line)
-    if (onClick != null) Card(onClick, m, shape = shape, colors = colors, border = border) { Column(Modifier.padding(14.dp), content = content) }
-    else Card(m, shape = shape, colors = colors, border = border) { Column(Modifier.padding(14.dp), content = content) }
+    // The column fills the card, so content aligned to the centre or end lines up with the card, not with its widest child.
+    if (onClick != null) Card(onClick, m, shape = shape, colors = colors, border = border) { Column(Modifier.fillMaxWidth().padding(14.dp), content = content) }
+    else Card(m, shape = shape, colors = colors, border = border) { Column(Modifier.fillMaxWidth().padding(14.dp), content = content) }
 }
 
 @Composable
@@ -184,10 +204,10 @@ fun MenuRow(text: String, icon: ImageVector, tag: String, badge: Int = 0, sub: S
     }
 }
 
-/** A number with a caption, for dashboards. */
+/** A number with a caption, for dashboards. Put tiles in a Row with Modifier.height(IntrinsicSize.Min) so they share one height. */
 @Composable
 fun StatTile(value: String, label: String, color: Color, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
-    WhiteCard(modifier, onClick) {
+    WhiteCard(modifier.fillMaxHeight(), onClick) {
         Text(value, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = color)
         Text(label, fontSize = 12.sp, color = Muted, maxLines = 2)
     }

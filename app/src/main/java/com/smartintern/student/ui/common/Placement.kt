@@ -139,7 +139,7 @@ fun AttendanceScreen(nav: NavHostController, placement: Int, sup: Boolean, onBac
             ListBody("attendance") {
                 item {
                     WhiteCard {
-                        Row {
+                        Row(Modifier.height(IntrinsicSize.Min)) {
                             StatTile("${d.res.totals.days}", "ថ្ងៃ · days", Blue, Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
                             StatTile("%.1f".format(d.res.totals.hours), "ម៉ោង · hours", Green, Modifier.weight(1f))

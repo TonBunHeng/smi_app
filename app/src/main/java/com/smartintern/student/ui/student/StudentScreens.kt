@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -12,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -37,7 +39,7 @@ fun StudentHome(nav: NavHostController, user: UserDto) {
             val current = d.placements.firstOrNull { it.active }
             ListBody("s_home") {
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         StatTile("${d.dash.stats.applications}", "ពាក្យស្នើសុំ", Blue, Modifier.weight(1f)) { nav.navigate("applications") }
                         StatTile("${d.dash.stats.approved}", "បានទទួល", Green, Modifier.weight(1f)) { nav.navigate("applications") }
                         StatTile("${d.dash.stats.activities}", "សកម្មភាព", Teal, Modifier.weight(1f)) { nav.navigate("s_reports") }
@@ -61,7 +63,7 @@ fun StudentHome(nav: NavHostController, user: UserDto) {
                     }
                 }
                 if (current != null) item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         QuickAction("វត្តមាន", Icons.Filled.EventAvailable, "qa_attendance", Modifier.weight(1f)) { nav.navigate("attendance/${current.id}") }
                         QuickAction("របាយការណ៍", Icons.Filled.EditNote, "qa_report", Modifier.weight(1f)) { nav.navigate("report_new/weekly") }
                         QuickAction("ឯកសារ", Icons.Filled.Folder, "qa_documents", Modifier.weight(1f)) { nav.navigate("documents/${current.id}") }
@@ -73,7 +75,7 @@ fun StudentHome(nav: NavHostController, user: UserDto) {
                     val m = d.dash.next_meeting
                     WhiteCard(onClick = { nav.navigate("schedule") }) {
                         if (m == null) Text("មិនមានការណាត់ជួប។", color = Muted) else Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.background(Blue.copy(alpha = .1f)).padding(horizontal = 12.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Column(Modifier.widthIn(min = 52.dp).clip(RoundedCornerShape(10.dp)).background(Blue.copy(alpha = .1f)).padding(horizontal = 12.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(m.day, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Blue); Text(m.month, fontSize = 11.sp, color = Blue)
                             }
                             Spacer(Modifier.width(12.dp))
@@ -88,7 +90,7 @@ fun StudentHome(nav: NavHostController, user: UserDto) {
 
 @Composable
 private fun QuickAction(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tag: String, modifier: Modifier, onClick: () -> Unit) {
-    WhiteCard(modifier.testTag(tag), onClick) {
+    WhiteCard(modifier.fillMaxHeight().testTag(tag), onClick) {
         Icon(icon, null, tint = Blue, modifier = Modifier.align(Alignment.CenterHorizontally))
         Text(text, fontSize = 11.sp, color = Ink, modifier = Modifier.align(Alignment.CenterHorizontally), maxLines = 1)
     }
@@ -213,7 +215,7 @@ fun Applications(nav: NavHostController, onBack: () -> Unit) {
         Loaded(vm, pad) { res ->
             ListBody("applications") {
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         StatTile("${res.counts.pending}", "រង់ចាំ", Blue, Modifier.weight(1f))
                         StatTile("${res.counts.approved}", "អនុម័ត", Green, Modifier.weight(1f))
                         StatTile("${res.counts.rejected}", "បដិសេធ", Orange, Modifier.weight(1f))
@@ -289,7 +291,7 @@ fun ReportEditor(type: String, id: Int?, onBack: () -> Unit) {
         Loaded(vm, pad) { d ->
             var notes by rememberSaveable { mutableStateOf(d.report?.notes.orEmpty()) }
             var target by remember { mutableStateOf(d.placements.firstOrNull()?.id) }
-            Column(Modifier.verticalScroll(rememberScrollState()).imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (id == null && d.placements.isEmpty()) {
                     WhiteCard { Text("អ្នកអាចផ្ញើរបាយការណ៍បាន តែពេលមានកម្មសិក្សាកំពុងដំណើរការប៉ុណ្ណោះ។", color = Orange, modifier = Modifier.testTag("no_placement")) }
                     return@Column

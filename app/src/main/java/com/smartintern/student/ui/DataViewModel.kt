@@ -11,6 +11,7 @@ import com.smartintern.student.Iis
 import com.smartintern.student.data.AppException
 import com.smartintern.student.data.IisApi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 
@@ -37,12 +38,21 @@ class DataViewModel<T>(private val fetch: suspend (IisApi) -> T) : ViewModel() {
 
     init { load() }
 
-    fun load(silent: Boolean = false) {
+    /** True while a pull-to-refresh reload runs, so the spinner stays until the new data is in. */
+    var refreshing by mutableStateOf(false)
+        private set
+
+    fun pullRefresh() {
+        if (refreshing) return
+        refreshing = true
+        load(silent = true).invokeOnCompletion { refreshing = false }
+    }
+
+    fun load(silent: Boolean = false): Job =
         viewModelScope.launch {
             if (!silent || state !is UiState.Ok) state = UiState.Loading
             state = try { UiState.Ok(fetch(Iis.api)) } catch (e: CancellationException) { throw e } catch (e: Throwable) { UiState.Err(AppException.from(e)) }
         }
-    }
 
     /** Reloads quietly when the screen is shown again, but not on its first showing (init already loads). */
     fun refresh() { if (state is UiState.Ok) load(silent = true) }
