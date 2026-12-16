@@ -1,0 +1,10 @@
+{
+    "java.configuration.updateBuildConfiguration": "automatic",
+    // This Mac has no system Java: use the one bundled with Android Studio for Gradle and the terminal.
+    "java.import.gradle.java.home": "/Applications/Android Studio.app/Contents/jbr/Contents/Home",
+    "java.jdt.ls.java.home": "/Applications/Android Studio.app/Contents/jbr/Contents/Home",
+    "terminal.integrated.env.osx": {
+        "JAVA_HOME": "/Applications/Android Studio.app/Contents/jbr/Contents/Home",
+        "ANDROID_HOME": "${env:HOME}/Library/Android/sdk"
+    }
+}
